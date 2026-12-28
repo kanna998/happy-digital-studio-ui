@@ -1,220 +1,67 @@
-import { useEffect, useState } from "react";
-import {
-    Box,
-    Button,
-    IconButton,
-    MobileStepper,
-    Typography,
-} from "@mui/material";
+import { useRef, useState } from 'react'
+import ArrowForwardRounded from '@mui/icons-material/ArrowForwardRounded'
+import WhatsApp from '@mui/icons-material/WhatsApp'
+import PhotoControls from '../components/PhotoControls'
+import type { Content } from '../content'
+import { whatsappUrl } from '../CONSTANTS'
+import { imageSet, imageUrl } from '../images'
 
-import KeyboardArrowLeftIcon from "@mui/icons-material/KeyboardArrowLeft";
-import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight";
+export default function HeroCarousel({ content }: { content: Content }) {
+  const [index, setIndex] = useState(0)
+  const touch = useRef(0)
+  const { slides } = content
+  const slide = slides[index]
+  const move = (step: number) => setIndex(i => (i + step + slides.length) % slides.length)
+  const wedding = slide.image === 'wedding'
 
-interface Slide {
-    image: string;
-    title: string;
-    description: string;
+  return (
+    <section id="home" className={'hero hero-' + slide.image} aria-label={content.nav.home}
+      onTouchStart={event => { touch.current = event.touches[0].clientX }}
+      onTouchEnd={event => {
+        const delta = touch.current - event.changedTouches[0].clientX
+        if (Math.abs(delta) > 60) move(Math.sign(delta))
+      }}
+      onKeyDown={event => {
+        if (event.key === 'ArrowLeft') move(-1)
+        if (event.key === 'ArrowRight') move(1)
+      }}>
+      <picture key={slide.image}>
+        {wedding && <source media="(max-width: 720px)" srcSet={imageUrl('wedding-mobile-800')} />}
+        <img alt={slide.alt} fetchPriority="high"
+          src={imageUrl(wedding ? 'wedding-1860' : slide.image + '-1200')}
+          srcSet={wedding ? imageSet('wedding', [1280, 1860]) : undefined}
+          sizes="100vw" />
+      </picture>
+      <div className="wrap hero-content">
+        <div className="hero-copy">
+          <div className="eyebrow"><span className="ornament" />{content.location}<b>✦</b>{content.since}</div>
+          <div aria-live="polite" aria-atomic="true">
+            <h1>{slide.title}<em>{slide.accent}</em></h1>
+            <p>{slide.copy}</p>
+          </div>
+          <div className="actions">
+            <a className="button gold" href="#gallery">{content.explore} <ArrowForwardRounded /></a>
+            <a className="button glass" href={whatsappUrl(content.message)} target="_blank" rel="noopener noreferrer">
+              <WhatsApp />{content.chat}
+            </a>
+          </div>
+        </div>
+        {slides.length > 1 && (
+          <div className="hero-controls">
+            <div className="slide-position">
+              {String(index + 1).padStart(2, '0')}
+              <div className="slide-track">
+                {slides.map((item, i) => (
+                  <button key={item.image} aria-label={item.title} aria-current={index === i}
+                    onClick={() => setIndex(i)} />
+                ))}
+              </div>
+              <span>{String(slides.length).padStart(2, '0')}</span>
+            </div>
+            <PhotoControls content={content} move={move} />
+          </div>
+        )}
+      </div>
+    </section>
+  )
 }
-
-const slides: Slide[] = [
-    {
-        image: "/images/banner_image.jpeg",
-        title: "Happy Digital Studio",
-        description: "Professional Photography & Digital Services",
-    },
-    {
-        image: "/images/owner_image.png",
-        title: "Meet Our Owner",
-        description: "Serving our customers since 1990",
-    },
-    {
-        image: "/images/studio_image.png",
-        title: "Our Studio",
-        description: "Quality service with professional experience",
-    },
-];
-
-const HeroCarousel = () => {
-    const [activeStep, setActiveStep] = useState<number>(0);
-
-    const maxSteps = slides.length;
-
-    // Auto slide
-    useEffect(() => {
-        const timer = setInterval(() => {
-            setActiveStep((prevStep) => (prevStep + 1) % maxSteps);
-        }, 5000);
-
-        return () => {
-            clearInterval(timer);
-        };
-    }, [maxSteps]);
-
-    const handleNext = () => {
-        setActiveStep((prevStep) => (prevStep + 1) % maxSteps);
-    };
-
-    const handleBack = () => {
-        setActiveStep(
-            (prevStep) => (prevStep - 1 + maxSteps) % maxSteps
-        );
-    };
-
-    const currentSlide = slides[activeStep];
-
-    return (
-        <Box
-            sx={{
-                position: "relative",
-                width: "100%",
-                height: {
-                    xs: "300px",
-                    sm: "400px",
-                    md: "550px",
-                },
-                overflow: "hidden",
-            }}
-        >
-            {/* Background Image */}
-            <Box
-                sx={{
-                    width: "100%",
-                    height: "100%",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    backgroundColor: "#f5f5f5",
-                }}
-            >
-                <Box
-                    component="img"
-                    src={currentSlide.image}
-                    alt={currentSlide.title}
-                    sx={{
-                        width: "100%",
-                        height: "100%",
-                        objectFit: "contain",
-                        display: "block",
-                    }}
-                />
-            </Box>
-
-            {/* Dark Overlay */}
-            <Box
-                sx={{
-                    position: "absolute",
-                    inset: 0,
-                    background:
-                        "linear-gradient(to right, rgba(0,0,0,0.65), rgba(0,0,0,0.1))",
-                }}
-            />
-
-            {/* Text Content */}
-            <Box
-                sx={{
-                    position: "absolute",
-                    top: "50%",
-                    left: {
-                        xs: "5%",
-                        md: "10%",
-                    },
-                    transform: "translateY(-50%)",
-                    color: "white",
-                    maxWidth: "600px",
-                }}
-            >
-                <Typography
-                    variant="h2"
-                    sx={{
-                        fontWeight: 700,
-                        fontSize: {
-                            xs: "2rem",
-                            sm: "3rem",
-                            md: "4rem",
-                        },
-                    }}
-                >
-                    {currentSlide.title}
-                </Typography>
-
-                <Typography
-                    variant="h6"
-                    sx={{
-                        mt: 2,
-                        fontSize: {
-                            xs: "1rem",
-                            md: "1.4rem",
-                        },
-                    }}
-                >
-                    {currentSlide.description}
-                </Typography>
-            </Box>
-
-            {/* Previous Button */}
-            <IconButton
-                onClick={handleBack}
-                aria-label="Previous slide"
-                sx={{
-                    position: "absolute",
-                    left: 15,
-                    top: "50%",
-                    transform: "translateY(-50%)",
-                    backgroundColor: "rgba(255,255,255,0.7)",
-
-                    "&:hover": {
-                        backgroundColor: "white",
-                    },
-                }}
-            >
-                <KeyboardArrowLeftIcon />
-            </IconButton>
-
-            {/* Next Button */}
-            <IconButton
-                onClick={handleNext}
-                aria-label="Next slide"
-                sx={{
-                    position: "absolute",
-                    right: 15,
-                    top: "50%",
-                    transform: "translateY(-50%)",
-                    backgroundColor: "rgba(255,255,255,0.7)",
-
-                    "&:hover": {
-                        backgroundColor: "white",
-                    },
-                }}
-            >
-                <KeyboardArrowRightIcon />
-            </IconButton>
-
-            {/* Dots */}
-            <MobileStepper
-                variant="dots"
-                steps={maxSteps}
-                position="static"
-                activeStep={activeStep}
-                sx={{
-                    position: "absolute",
-                    bottom: 10,
-                    left: "50%",
-                    transform: "translateX(-50%)",
-                    background: "transparent",
-                }}
-                nextButton={
-                    <Button sx={{ display: "none" }}>
-                        Next
-                    </Button>
-                }
-                backButton={
-                    <Button sx={{ display: "none" }}>
-                        Back
-                    </Button>
-                }
-            />
-        </Box>
-    );
-};
-
-export default HeroCarousel;

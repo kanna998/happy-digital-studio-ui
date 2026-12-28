@@ -1,4 +1,14 @@
-# React + TypeScript + Vite
+# Happy Digital Studio
+
+## GitHub Pages deployment
+
+In the repository's [Pages settings](https://github.com/kanna998/happy-digital-studio-ui/settings/pages), select **GitHub Actions** under **Build and deployment → Source**. A private repository needs a [plan that supports Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages). Treat all published photos and contact information as public.
+
+Every push to `main`, including a merged pull request, triggers [the deployment workflow](.github/workflows/deploy-pages.yml). It installs locked dependencies with Node.js 24, runs ESLint, checks TypeScript and builds with Vite. Only a successful build can publish `dist/`. The deployment job reports the site URL in the Actions run.
+
+For a GoDaddy domain, [configure the custom domain in GitHub Pages](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site) before updating DNS at GoDaddy. After changing the domain, run **Actions → Deploy Happy Digital Studio to GitHub Pages → Run workflow** on `main` to rebuild using the new base path. Enable **Enforce HTTPS** when available.
+
+## React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
